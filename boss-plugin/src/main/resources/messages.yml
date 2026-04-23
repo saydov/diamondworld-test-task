@@ -1,0 +1,30 @@
+time:
+  hours: "<0> ч"
+  minutes: "<0> мин"
+  seconds: "<0> сек"
+  zero: "0 сек"
+  separator: " "
+
+hologram:
+  waiting:
+    greeting: "<yellow>Привет, <aqua><0></aqua>!"
+    countdown: "<white><0></white> <gray>появится через <green><1>"
+
+boss:
+  damage:
+    action-bar: "<red><0><reset> <gray>HP: <red><1></red><gray>/<red><2>"
+  death:
+    broadcast:
+      header: "<red><bold>Босс <reset><red><0></red> повержен! Топ-3 по урону:"
+      entry: "<gray><0>. <aqua><1></aqua> <gray>- <red><2></red> HP"
+
+summoner:
+  minion:
+    name: "<red>Слуга Призывателя"
+
+command:
+  reload:
+    success: "<green>Конфигурация и локализация перезагружены."
+    failure: "<red>Не удалось перезагрузить: <0>"
+    no-permission: "<red>Недостаточно прав для выполнения команды."
+    unknown: "<red>Неизвестная подкоманда. Используйте: /bosses reload"

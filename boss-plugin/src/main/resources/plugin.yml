@@ -1,0 +1,17 @@
+name: DiamondWorldBosses
+version: ${project.version}
+main: ru.saydov.bosses.plugin.BossesPlugin
+api-version: '1.19'
+author: saydov
+depend:
+  - ProtocolLib
+
+commands:
+  bosses:
+    usage: /bosses reload
+    aliases:
+      - dwbosses
+
+permissions:
+  bosses.reload:
+    default: op

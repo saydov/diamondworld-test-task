@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>ru.saydov</groupId>
+        <artifactId>diamondworld-bosses-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>boss-plugin</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>ru.saydov</groupId>
+            <artifactId>boss-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>ru.saydov</groupId>
+            <artifactId>boss-core</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.papermc.paper</groupId>
+            <artifactId>paper-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.google.inject</groupId>
+            <artifactId>guice</artifactId>
+        </dependency>
+    </dependencies>
+
+    <properties>
+        <paper.runtime.dir>${project.basedir}/../run</paper.runtime.dir>
+        <paper.runtime.build>550</paper.runtime.build>
+        <paper.runtime.minecraft>1.19.4</paper.runtime.minecraft>
+        <paper.runtime.heap>2G</paper.runtime.heap>
+    </properties>
+
+    <build>
+        <finalName>${project.artifactId}-${project.version}</finalName>
+
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.yml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.yml</exclude>
+                </excludes>
+            </resource>
+        </resources>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <minimizeJar>false</minimizeJar>
+                            <relocations>
+                                <relocation>
+                                    <pattern>com.google.inject</pattern>
+                                    <shadedPattern>ru.saydov.bosses.plugin.libs.guice</shadedPattern>
+                                </relocation>
+                                <relocation>
+                                    <pattern>org.sqlite</pattern>
+                                    <shadedPattern>ru.saydov.bosses.plugin.libs.sqlite</shadedPattern>
+                                </relocation>
+                            </relocations>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>run-paper</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>stage-paper-runtime</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <target>
+                                        <mkdir dir="${paper.runtime.dir}/plugins"/>
+                                        <get
+                                            src="https://api.papermc.io/v2/projects/paper/versions/${paper.runtime.minecraft}/builds/${paper.runtime.build}/downloads/paper-${paper.runtime.minecraft}-${paper.runtime.build}.jar"
+                                            dest="${paper.runtime.dir}/paper.jar"
+                                            skipexisting="true"
+                                            verbose="true"/>
+                                        <get
+                                            src="https://repo.dmulloy2.net/repository/public/com/comphenix/protocol/ProtocolLib/${protocollib.version}/ProtocolLib-${protocollib.version}.jar"
+                                            dest="${paper.runtime.dir}/plugins/ProtocolLib.jar"
+                                            skipexisting="true"
+                                            verbose="true"/>
+                                        <copy
+                                            file="${project.build.directory}/${project.build.finalName}.jar"
+                                            tofile="${paper.runtime.dir}/plugins/${project.artifactId}.jar"
+                                            overwrite="true"/>
+                                        <echo file="${paper.runtime.dir}/eula.txt" message="eula=true${line.separator}"/>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.3.0</version>
+                        <executions>
+                            <execution>
+                                <id>run-paper-server</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>java</executable>
+                                    <workingDirectory>${paper.runtime.dir}</workingDirectory>
+                                    <arguments>
+                                        <argument>-Xms${paper.runtime.heap}</argument>
+                                        <argument>-Xmx${paper.runtime.heap}</argument>
+                                        <argument>-XX:+UseG1GC</argument>
+                                        <argument>-XX:+ParallelRefProcEnabled</argument>
+                                        <argument>-XX:MaxGCPauseMillis=200</argument>
+                                        <argument>-Dcom.mojang.eula.agree=true</argument>
+                                        <argument>-jar</argument>
+                                        <argument>paper.jar</argument>
+                                        <argument>--nogui</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

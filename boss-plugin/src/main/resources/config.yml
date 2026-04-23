@@ -1,0 +1,25 @@
+database:
+  file: bosses.db
+
+bosses:
+  summoner:
+    display-name: "<green>Призыватель"
+    spawn:
+      world: world
+      x: 100.5
+      y: 70.0
+      z: 100.5
+    respawn-seconds: 600
+    max-health: 200.0
+    base-damage: 8.0
+
+  robber:
+    display-name: "<gold>Разоритель"
+    spawn:
+      world: world
+      x: 200.5
+      y: 70.0
+      z: 200.5
+    respawn-seconds: 900
+    max-health: 250.0
+    base-damage: 10.0
